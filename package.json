@@ -1,0 +1,22 @@
+{
+  "name": "rifraf-sky-hop",
+  "version": "1.0.0",
+  "description": "لعبة رِفْرَاف - لعبة أندرويد ثنائية الأبعاد مبنية بـ HTML5 Canvas و Capacitor مع Google AdMob",
+  "private": true,
+  "scripts": {
+    "cap:sync": "cap sync android",
+    "cap:open": "cap open android",
+    "android:apk": "cd android && ./gradlew assembleDebug",
+    "android:aab": "cd android && ./gradlew bundleRelease",
+    "serve": "npx --yes serve www -l 3000"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/app": "^8.1.3",
+    "@capacitor/core": "^8.7.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2"
+  }
+}

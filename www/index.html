@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="description" content="لعبة رفراف - لعبة أركيد ثنائية الأبعاد بسيطة وممتعة تعمل باللمس." />
+  <meta name="theme-color" content="#1e88c7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>رفراف | Sky Hop</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas" aria-label="لعبة رفراف"></canvas>
+
+      <!-- Top HUD -->
+      <header class="hud" id="hud">
+        <div class="hud-actions">
+          <button
+            id="muteBtn"
+            class="icon-btn"
+            type="button"
+            aria-label="كتم أو تشغيل الصوت"
+            title="الصوت"
+          >
+            <svg id="soundOnIcon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" />
+              <path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <svg id="soundOffIcon" viewBox="0 0 24 24" aria-hidden="true" hidden>
+              <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" />
+              <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <button
+            id="pauseBtn"
+            class="icon-btn"
+            type="button"
+            aria-label="إيقاف مؤقت"
+            title="إيقاف مؤقت"
+            hidden
+          >
+            <svg id="pauseIcon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor" />
+              <rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor" />
+            </svg>
+            <svg id="resumeIcon" viewBox="0 0 24 24" aria-hidden="true" hidden>
+              <path d="M8 5l11 7-11 7V5z" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="score-display" id="scoreDisplay" hidden>
+          <span id="currentScore" class="score-value">0</span>
+        </div>
+
+        <div class="best-pill" aria-label="أعلى نتيجة">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.8l2.8 5.7 6.3.9-4.5 4.4 1.1 6.2L12 17l-5.7 3 1.1-6.2-4.5-4.4 6.3-.9L12 2.8z" fill="currentColor" />
+          </svg>
+          <span id="hudBestScore" class="best-pill-value">0</span>
+        </div>
+      </header>
+
+      <!-- Start Screen -->
+      <section id="startScreen" class="overlay overlay-start" aria-label="شاشة البداية">
+        <div class="title-block">
+          <h1 class="game-title">رِفْرَاف</h1>
+          <p class="game-subtitle">المس الشاشة للقفز وتفادي الأعمدة</p>
+        </div>
+
+        <div class="start-bottom">
+          <div class="record-strip">
+            <span class="record-label">أعلى نتيجة</span>
+            <strong id="startBestScore" class="record-value">0</strong>
+          </div>
+
+          <button id="playBtn" class="primary-btn" type="button">
+            <span>ابدأ اللعب</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5l11 7-11 7V5z" fill="currentColor" />
+            </svg>
+          </button>
+
+          <p class="hint-text">اضغط أو المس في أي مكان للطيران • النجمة الذهبية = +3</p>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="pauseScreen" class="overlay overlay-modal" hidden aria-label="إيقاف مؤقت">
+        <div class="modal-card">
+          <h2 class="modal-title">إيقاف مؤقت</h2>
+          <p class="modal-sub">استعد لمواصلة التحليق</p>
+          <div class="modal-actions">
+            <button id="resumeBtn" class="primary-btn" type="button">متابعة</button>
+            <button id="homeFromPauseBtn" class="secondary-btn" type="button">الرئيسية</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="gameOverScreen" class="overlay overlay-modal" hidden aria-label="انتهت اللعبة">
+        <div class="modal-card gameover-card">
+          <div id="newRecordBadge" class="new-record-badge" hidden>رقم قياسي جديد</div>
+          <h2 class="modal-title">انتهت الجولة</h2>
+
+          <div class="medal-row">
+            <div id="medalCircle" class="medal-circle medal-none" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 2.5l2.7 5.6 6.2.9-4.5 4.3 1.1 6.1L12 16.5l-5.5 2.9 1.1-6.1-4.5-4.3 6.2-.9L12 2.5z" fill="currentColor" />
+              </svg>
+            </div>
+            <span id="medalLabel" class="medal-label">حاول مجدداً</span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-cell">
+              <span class="stat-label">النتيجة</span>
+              <strong id="finalScore" class="stat-value">0</strong>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-cell">
+              <span class="stat-label">أعلى نتيجة</span>
+              <strong id="finalBestScore" class="stat-value stat-best">0</strong>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button id="restartBtn" class="primary-btn" type="button">
+              <span>إعادة اللعب</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M17.65 6.35A7.95 7.95 0 0012 4a8 8 0 108 8h-2a6 6 0 11-1.76-4.24L13 11h7V4l-2.35 2.35z" fill="currentColor" />
+              </svg>
+            </button>
+            <button id="homeBtn" class="secondary-btn" type="button">القائمة الرئيسية</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tap prompt shown briefly after pressing Play -->
+      <div id="readyPrompt" class="ready-prompt" hidden>
+        <div class="tap-ring" aria-hidden="true"></div>
+        <span>المس للقفز</span>
+      </div>
+    </main>
+
+    <!-- Reserved slot for Google AdMob Banner (bottom center) -->
+    <footer id="adBannerSlot" class="ad-banner-slot" aria-label="منطقة إعلان بانر">
+      <div id="adBannerPlaceholder" class="ad-banner-placeholder">
+        <span class="ad-tag">AdMob Test Banner</span>
+        <span class="ad-caption">مساحة إعلان بانر تجريبي</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/admob.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
