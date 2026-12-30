@@ -12,10 +12,15 @@
 - دمج **Google AdMob** (`@capacitor-community/admob`) باستخدام المعرّفات التجريبية الرسمية:
   - إعلان **بانر تكيّفي (Adaptive Banner)** في أسفل الشاشة مع مساحة محجوزة لا تغطي اللعب.
   - إعلان **بيني (Interstitial)** يظهر عند خسارة اللاعب.
+  - إعلان **بمكافأة (Rewarded Ad)** لفتح أشكال الطائر في متجر المظهر.
+- **نظام مستويات وأجواء ديناميكية**: تتغير الأجواء والسرعة تلقائياً كل 10 نقاط (`صباح مشرق` ← `وقت الغروب` ← `ليل مقمر مع نجوم متلألئة`).
+- **متجر أشكال الطائر (`Skins`)**: الكلاسيكي، الطائر الذهبي، الأزرق السريع، وطائر النينجا — تُفتح بتحقيق أعلى نتيجة جديدة أو عبر إعلان بمكافأة.
+- **درع حماية (`Shield`)**: عنصر مساعد يظهر في الطريق ويحمي الطائر من الاصطدام لمرة واحدة مع مؤثرات صوتية وبصرية.
+- **سياسة الخصوصية (`Privacy Policy`)**: متوفرة داخل شاشة البداية وكملف مستقل (`www/privacy-policy.html`).
 - ملف سير عمل **GitHub Actions** لبناء **APK** (للتجربة على هاتفك) و **AAB** (للرفع على Google Play) تلقائياً عند كل تحديث على فرع `main`.
 
 ## هيكلة المشروع
-- `www/` — ملفات اللعبة (`index.html`, `styles.css`, `js/game.js`, `js/audio.js`, `js/admob.js`, `assets/icon.svg`).
+- `www/` — ملفات اللعبة (`index.html`, `styles.css`, `privacy-policy.html`, `js/game.js`, `js/skins.js`, `js/audio.js`, `js/admob.js`, `assets/icon.svg`).
 - `android/` — مشروع الأندرويد المولّد والمضبوط عبر Capacitor.
 - `capacitor.config.json` — إعدادات التطبيق واسم الحزمة (`com.rifraf.skyhop`).
 - `.github/workflows/android-build.yml` — سير عمل بناء APK و AAB تلقائياً.
@@ -46,6 +51,8 @@ npm run android:aab
   `ca-app-pub-3940256099942544/6300978111`
 - **Interstitial Unit ID** (في `www/js/admob.js`):
   `ca-app-pub-3940256099942544/1033173712`
+- **Rewarded Unit ID** (في `www/js/admob.js`):
+  `ca-app-pub-3940256099942544/5224354917`
 
 قبل النشر على Google Play، استبدل القيم السابقة بمعرّفاتك الحقيقية من لوحة AdMob، وغيّر `isTesting` إلى `false` في `www/js/admob.js` و `initializeForTesting` إلى `false` في `capacitor.config.json`.
 

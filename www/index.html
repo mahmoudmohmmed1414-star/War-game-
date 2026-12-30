@@ -6,7 +6,7 @@
     name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
   />
-  <meta name="description" content="لعبة رفراف - لعبة أركيد ثنائية الأبعاد بسيطة وممتعة تعمل باللمس." />
+  <meta name="description" content="لعبة رفراف - لعبة أركيد ثنائية الأبعاد بمستويات متغيرة، أشكال طيور، درع حماية، وإعلانات AdMob." />
   <meta name="theme-color" content="#1e88c7" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -59,21 +59,36 @@
 
         <div class="score-display" id="scoreDisplay" hidden>
           <span id="currentScore" class="score-value">0</span>
+          <span id="levelBadge" class="level-badge">المستوى 1 • صباح</span>
         </div>
 
-        <div class="best-pill" aria-label="أعلى نتيجة">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 2.8l2.8 5.7 6.3.9-4.5 4.4 1.1 6.2L12 17l-5.7 3 1.1-6.2-4.5-4.4 6.3-.9L12 2.8z" fill="currentColor" />
-          </svg>
-          <span id="hudBestScore" class="best-pill-value">0</span>
+        <div class="hud-right">
+          <div class="best-pill" aria-label="أعلى نتيجة">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.8l2.8 5.7 6.3.9-4.5 4.4 1.1 6.2L12 17l-5.7 3 1.1-6.2-4.5-4.4 6.3-.9L12 2.8z" fill="currentColor" />
+            </svg>
+            <span id="hudBestScore" class="best-pill-value">0</span>
+          </div>
+
+          <div id="shieldIndicator" class="shield-pill" hidden aria-label="درع الحماية نشط">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2L4 5.5v6c0 5.1 3.4 9.7 8 10.9 4.6-1.2 8-5.8 8-10.9v-6L12 2z" fill="currentColor" />
+            </svg>
+            <span>درع</span>
+          </div>
         </div>
       </header>
+
+      <!-- Level Transition / Notification Toast -->
+      <div id="toastBanner" class="toast-banner" hidden role="status" aria-live="polite">
+        <span id="toastText">المستوى 2 • وقت الغروب</span>
+      </div>
 
       <!-- Start Screen -->
       <section id="startScreen" class="overlay overlay-start" aria-label="شاشة البداية">
         <div class="title-block">
           <h1 class="game-title">رِفْرَاف</h1>
-          <p class="game-subtitle">المس الشاشة للقفز وتفادي الأعمدة</p>
+          <p class="game-subtitle">المس للقفز، اجمع النجوم والدرع، وتجاوز المراحل</p>
         </div>
 
         <div class="start-bottom">
@@ -89,7 +104,107 @@
             </svg>
           </button>
 
-          <p class="hint-text">اضغط أو المس في أي مكان للطيران • النجمة الذهبية = +3</p>
+          <div class="start-secondary-row">
+            <button id="skinsBtn" class="chip-btn chip-skins" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3a9 9 0 100 18 1.8 1.8 0 001.8-1.8c0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8h2.1A4.3 4.3 0 0021 10.7C21 6.4 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="2" />
+                <circle cx="7.8" cy="11.2" r="1.2" fill="currentColor" />
+                <circle cx="10.5" cy="7.5" r="1.2" fill="currentColor" />
+                <circle cx="15" cy="8" r="1.2" fill="currentColor" />
+              </svg>
+              <span>متجر الأشكال</span>
+            </button>
+
+            <button id="privacyBtn" class="chip-btn chip-privacy" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2.5L4.5 5.8v5.7c0 4.8 3.2 9.1 7.5 10.3 4.3-1.2 7.5-5.5 7.5-10.3V5.8L12 2.5z" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>سياسة الخصوصية</span>
+            </button>
+          </div>
+
+          <p class="hint-text">صباح ← غروب ← ليل مقمر كل 10 نقاط • درع الحماية ينقذك مرة</p>
+        </div>
+      </section>
+
+      <!-- Skins Shop Modal -->
+      <section id="skinsScreen" class="overlay overlay-modal" hidden aria-label="متجر أشكال الطائر">
+        <div class="modal-card shop-card">
+          <div class="modal-header-row">
+            <div>
+              <h2 class="modal-title modal-title-sm">متجر أشكال الطائر</h2>
+              <p class="modal-sub modal-sub-sm">افتحها بتحقيق أعلى نتيجة أو مشاهدة إعلان بمكافأة</p>
+            </div>
+            <button id="closeSkinsBtn" class="close-btn" type="button" aria-label="إغلاق">×</button>
+          </div>
+
+          <div id="skinsGrid" class="skins-grid"></div>
+        </div>
+      </section>
+
+      <!-- Privacy Policy Modal -->
+      <section id="privacyScreen" class="overlay overlay-modal" hidden aria-label="سياسة الخصوصية">
+        <div class="modal-card privacy-card">
+          <div class="modal-header-row">
+            <div>
+              <h2 class="modal-title modal-title-sm">سياسة الخصوصية</h2>
+              <p class="modal-sub modal-sub-sm">تطبيق رفراف (Sky Hop) • آخر تحديث: ديسمبر 2026</p>
+            </div>
+            <button id="closePrivacyBtn" class="close-btn" type="button" aria-label="إغلاق">×</button>
+          </div>
+
+          <div class="privacy-body">
+            <h3>1. البيانات المحفوظة محلياً</h3>
+            <p>
+              لا يطلب تطبيق <strong>رفراف</strong> إنشاء حساب ولا يجمع اسمك أو بريدك الإلكتروني أو موقعك الجغرافي الدقيق.
+              يتم حفظ أعلى نتيجة، الأشكال المفتوحة، المظهر المختار، وإعداد الصوت محلياً على جهازك فقط.
+            </p>
+
+            <h3>2. الإعلانات وخدمة Google AdMob</h3>
+            <p>
+              يستخدم التطبيق خدمة <strong>Google AdMob</strong> لعرض إعلانات بانر أسفل الشاشة، وإعلانات بينية عند انتهاء الجولة،
+              وإعلانات بمكافأة اختيارية لفتح أشكال الطائر.
+            </p>
+            <p>
+              قد تجمع Google وشركاؤها الإعلانيون بيانات غير شخصية تلقائياً — مثل معرّف الإعلانات في Android
+              (Advertising ID)، ونوع الجهاز، ومعلومات الأداء والتفاعل مع الإعلانات — وذلك لعرض الإعلانات وقياس أدائها
+              والحد من الاحتيال وفقاً لسياسة خصوصية Google:
+            </p>
+            <p class="privacy-link-box" dir="ltr">https://policies.google.com/privacy</p>
+
+            <h3>3. التحكم في الإعلانات المخصّصة</h3>
+            <p>
+              يمكنك إعادة ضبط معرّف الإعلانات أو إيقاف الإعلانات المخصّصة في أي وقت من خلال:
+              <strong>إعدادات الجهاز ← Google ← الإعلانات</strong>.
+            </p>
+
+            <h3>4. خصوصية الأطفال</h3>
+            <p>
+              التطبيق مصمم لجمهور عام كلياً وممتع للعائلة، ولا يقوم بجمع معلومات شخصية مباشرة من الأطفال.
+              تُدار طلبات الإعلانات عبر حزمة Google Mobile Ads الرسمية وفق سياسات متجر Google Play.
+            </p>
+
+            <h3>5. التحديثات والتواصل</h3>
+            <p>
+              قد يتم تحديث سياسة الخصوصية هذه عند إضافة ميزات جديدة أو تغيير إعدادات الإعلانات.
+              للاستفسارات، يمكنك التواصل عبر صفحة التطبيق الرسمية على Google Play.
+            </p>
+          </div>
+
+          <button id="privacyOkBtn" class="primary-btn btn-compact" type="button">حسناً، فهمت</button>
+        </div>
+      </section>
+
+      <!-- Web Preview Simulated Rewarded Ad Overlay -->
+      <section id="rewardAdSim" class="overlay overlay-modal" hidden aria-label="إعلان بمكافأة تجريبي">
+        <div class="modal-card reward-sim-card">
+          <div class="sim-badge">AdMob Rewarded Test Ad</div>
+          <h2 class="modal-title modal-title-sm">جارٍ تشغيل الإعلان التجريبي</h2>
+          <p class="modal-sub">سيتم فتح شكل الطائر بعد <strong id="rewardSimCountdown">2</strong> ثانية...</p>
+          <div class="sim-progress-track">
+            <div id="rewardSimBar" class="sim-progress-bar"></div>
+          </div>
         </div>
       </section>
 
@@ -120,6 +235,8 @@
             <span id="medalLabel" class="medal-label">حاول مجدداً</span>
           </div>
 
+          <div id="unlockedSkinNotice" class="unlocked-notice" hidden></div>
+
           <div class="stats-grid">
             <div class="stat-cell">
               <span class="stat-label">النتيجة</span>
@@ -130,6 +247,10 @@
               <span class="stat-label">أعلى نتيجة</span>
               <strong id="finalBestScore" class="stat-value stat-best">0</strong>
             </div>
+          </div>
+
+          <div class="level-summary-line">
+            <span id="finalLevelLabel">وصلت إلى المستوى 1 • صباح مشرق</span>
           </div>
 
           <div class="modal-actions">
@@ -162,6 +283,7 @@
 
   <script src="js/audio.js"></script>
   <script src="js/admob.js"></script>
+  <script src="js/skins.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>
