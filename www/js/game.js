@@ -1,5 +1,5 @@
 /**
- * Rifraf (Sky Hop) v1.1.0 — 2D HTML5 Canvas portrait arcade game.
+ * Rifraf (Sky Hop) v1.2.0 — 2D HTML5 Canvas portrait arcade game.
  * Features:
  *  - Level progression & smooth sky atmosphere transitions every 10 points:
  *      Morning (0-9) -> Orange Sunset (10-19) -> Moonlit Night (20-29) -> looping
@@ -17,19 +17,22 @@
   const GROUND_H = 98;
   const PLAY_H = WORLD_H - GROUND_H;
 
-  // Physics
-  const GRAVITY = 1580;
-  const FLAP_VELOCITY = -470;
+  // Physics (smoothly scales from gentle at Level 1 to snappy in fast levels)
+  const BASE_GRAVITY = 1040;
+  const MAX_GRAVITY = 1580;
+  const BASE_FLAP_VELOCITY = -382;
+  const MAX_FLAP_VELOCITY = -470;
+  const BASE_MAX_FALL = 540;
   const MAX_FALL_SPEED = 760;
   const BIRD_RADIUS = 17;
   const HITBOX_RADIUS = 13;
 
   // Obstacles & difficulty curve
   const PIPE_WIDTH = 74;
-  const BASE_SPEED = 192;
-  const SPEED_PER_LEVEL = 16;
-  const MAX_SPEED = 310;
-  const BASE_GAP = 186;
+  const BASE_SPEED = 96;          // Half of the previous 192 starting speed
+  const SPEED_PER_LEVEL = 36;     // Noticeable smooth ramp each 10-point level
+  const MAX_SPEED = 315;          // Fast, thrilling speed in advanced levels
+  const BASE_GAP = 192;
   const GAP_REDUCE_PER_LEVEL = 7;
   const MIN_GAP = 136;
   const BASE_SPACING = 248;
@@ -183,6 +186,7 @@
 
   // Smooth atmosphere interpolation state
   let blendedStage = 0; // continuous index across LEVEL_STAGES (wraps smoothly)
+  let effectiveSpeed = BASE_SPEED;
 
   let gameOverTimer = null;
   let scoreBumpTimer = null;
@@ -319,6 +323,7 @@
     score = 0;
     currentLevel = 1;
     blendedStage = 0;
+    effectiveSpeed = BASE_SPEED;
     isNewRecord = false;
     newlyUnlockedThisRun = [];
     pipesSinceLastShield = 0;
@@ -345,10 +350,21 @@
 
   function getDifficulty() {
     const lvlIdx = currentLevel - 1;
-    const speed = Math.min(MAX_SPEED, BASE_SPEED + lvlIdx * SPEED_PER_LEVEL);
+    const targetSpeed = Math.min(MAX_SPEED, BASE_SPEED + lvlIdx * SPEED_PER_LEVEL);
     const gap = Math.max(MIN_GAP, BASE_GAP - lvlIdx * GAP_REDUCE_PER_LEVEL);
     const spacing = Math.max(MIN_SPACING, BASE_SPACING - lvlIdx * 6);
-    return { speed, gap, spacing };
+    return { speed: effectiveSpeed, targetSpeed, gap, spacing };
+  }
+
+  function getPhysics() {
+    // Smoothly ramp gravity, flap impulse, and max fall speed with horizontal speed
+    // so Level 1 feels gentle & floaty while advanced levels feel snappy & fast.
+    const t = clamp((effectiveSpeed - BASE_SPEED) / (240 - BASE_SPEED), 0, 1);
+    return {
+      gravity: lerp(BASE_GRAVITY, MAX_GRAVITY, t),
+      flapVelocity: lerp(BASE_FLAP_VELOCITY, MAX_FLAP_VELOCITY, t),
+      maxFall: lerp(BASE_MAX_FALL, MAX_FALL_SPEED, t)
+    };
   }
 
   function getInterpolatedTheme() {
@@ -567,7 +583,7 @@
   }
 
   function flap() {
-    bird.vy = FLAP_VELOCITY;
+    bird.vy = getPhysics().flapVelocity;
     bird.scaleX = 0.86;
     bird.scaleY = 1.18;
     bird.wingPhase = 0;
@@ -866,10 +882,11 @@
     spawnShieldBurst(bird.x, bird.y, true);
     window.SoundEngine.playShieldBreak();
 
+    const { flapVelocity } = getPhysics();
     if (fromGround) {
-      bird.vy = FLAP_VELOCITY * 1.18;
+      bird.vy = flapVelocity * 1.18;
     } else {
-      bird.vy = Math.min(bird.vy, FLAP_VELOCITY * 0.55);
+      bird.vy = Math.min(bird.vy, flapVelocity * 0.55);
     }
 
     floaters.push({
@@ -980,7 +997,7 @@
       gameState === STATE.PRIVACY ||
       gameState === STATE.READY
     ) {
-      const scrollSpeed = BASE_SPEED * 0.48;
+      const scrollSpeed = BASE_SPEED * 0.72;
       groundScroll = (groundScroll + scrollSpeed * dt) % 48;
       bgScroll = (bgScroll + scrollSpeed * 0.25 * dt) % 240;
       bird.y =
@@ -993,13 +1010,20 @@
     }
 
     if (gameState === STATE.PLAYING) {
+      const targetDiff = getDifficulty();
+      if (Math.abs(targetDiff.targetSpeed - effectiveSpeed) > 0.25) {
+        effectiveSpeed += (targetDiff.targetSpeed - effectiveSpeed) * Math.min(1, dt * 1.35);
+      } else {
+        effectiveSpeed = targetDiff.targetSpeed;
+      }
       const diff = getDifficulty();
+      const phys = getPhysics();
 
       if (bird.alive) {
         groundScroll = (groundScroll + diff.speed * dt) % 48;
         bgScroll = (bgScroll + diff.speed * 0.24 * dt) % 240;
 
-        bird.vy = Math.min(MAX_FALL_SPEED, bird.vy + GRAVITY * dt);
+        bird.vy = Math.min(phys.maxFall, bird.vy + phys.gravity * dt);
         bird.y += bird.vy * dt;
 
         if (bird.y - HITBOX_RADIUS < 0) {
@@ -1114,7 +1138,7 @@
           }
         }
       } else {
-        bird.vy = Math.min(MAX_FALL_SPEED, bird.vy + GRAVITY * 1.15 * dt);
+        bird.vy = Math.min(MAX_FALL_SPEED, bird.vy + MAX_GRAVITY * 1.15 * dt);
         bird.y = Math.min(PLAY_H - HITBOX_RADIUS + 2, bird.y + bird.vy * dt);
         bird.angle = lerp(bird.angle, 1.48, Math.min(1, dt * 8));
       }

@@ -1,6 +1,6 @@
 {
   "name": "rifraf-sky-hop",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "لعبة رِفْرَاف - لعبة أندرويد ثنائية الأبعاد مبنية بـ HTML5 Canvas و Capacitor مع Google AdMob",
   "private": true,
   "scripts": {
